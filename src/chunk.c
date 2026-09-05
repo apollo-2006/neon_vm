@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include "../include/chunk.h"
 
@@ -15,7 +16,12 @@ void writeChunk(Chunk* chunk, uint8_t byte) {
     if (chunk->capacity < chunk->count + 1) {
         int oldCapacity = chunk->capacity;
         chunk->capacity = oldCapacity < 8 ? 8 : oldCapacity * 2;
-        chunk->code = realloc(chunk->code, sizeof(uint8_t) * chunk->capacity);
+        uint8_t* grown = realloc(chunk->code, sizeof(uint8_t) * chunk->capacity);
+        if (grown == NULL) {
+            fprintf(stderr, "neon_vm: out of memory growing bytecode chunk\n");
+            exit(1);
+        }
+        chunk->code = grown;
     }
 
     chunk->code[chunk->count] = byte;
@@ -26,7 +32,12 @@ int addConstant(Chunk* chunk, double value) {
     if (chunk->constantCapacity < chunk->constantCount + 1) {
         int oldCapacity = chunk->constantCapacity;
         chunk->constantCapacity = oldCapacity < 8 ? 8 : oldCapacity * 2;
-        chunk->constants = realloc(chunk->constants, sizeof(double) * chunk->constantCapacity);
+        double* grown = realloc(chunk->constants, sizeof(double) * chunk->constantCapacity);
+        if (grown == NULL) {
+            fprintf(stderr, "neon_vm: out of memory growing constant pool\n");
+            exit(1);
+        }
+        chunk->constants = grown;
     }
 
     chunk->constants[chunk->constantCount] = value;

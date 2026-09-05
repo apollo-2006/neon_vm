@@ -3,15 +3,15 @@
 
 VM vm;
 
-static void resetStack() {
+static void resetStack(void) {
     vm.stackTop = vm.stack;
 }
 
-void initVM() {
+void initVM(void) {
     resetStack();
 }
 
-void freeVM() {
+void freeVM(void) {
     // Cleanup if necessary
 }
 
@@ -20,12 +20,12 @@ void push(double value) {
     vm.stackTop++;
 }
 
-double pop() {
+double pop(void) {
     vm.stackTop--;
     return *vm.stackTop;
 }
 
-static InterpretResult run() {
+static InterpretResult run(void) {
 #define READ_BYTE() (*vm.ip++)
 #define READ_CONSTANT() (vm.chunk->constants[READ_BYTE()])
     // A macro to pop two values, apply an operator, and push the result
@@ -61,6 +61,11 @@ push(a op b); \
                 printf("Program Execution Finished. Result: %g\n", pop());
                 return INTERPRET_OK;
             }
+            default:
+                // Without this the instruction pointer would run off the end of
+                // the chunk and keep interpreting whatever memory follows it
+                fprintf(stderr, "neon_vm: unknown opcode %d\n", instruction);
+                return INTERPRET_RUNTIME_ERROR;
         }
     }
 
