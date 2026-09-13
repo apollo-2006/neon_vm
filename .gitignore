@@ -53,3 +53,9 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Build output
+neon_vm
+test_vm
+obj/
+web/dist/

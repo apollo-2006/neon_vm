@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neon_vm · bytecode VM in the browser</title>
+  <meta name="description" content="Step through a stack-based bytecode virtual machine written in C, compiled to WebAssembly.">
+  <link rel="stylesheet" href="demo.css">
+  <style>
+    .bytes { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--font-mono); font-size: 0.8rem; }
+    .byte { border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; background: var(--bg-sunk); }
+    .byte.op { color: var(--accent); }
+    .byte.arg { color: var(--accent-warm); }
+    .byte.ip { outline: 1px solid var(--accent); background: var(--accent-soft); }
+    .stack { display: flex; flex-direction: column-reverse; gap: 4px; min-height: 180px; justify-content: flex-start; }
+    .slot { font-family: var(--font-mono); font-size: 0.85rem; border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; display: flex; justify-content: space-between; }
+    .slot:last-child { border-color: var(--accent-edge); background: var(--accent-soft); }
+    .dis { font-family: var(--font-mono); font-size: 0.8rem; margin: 0; padding: 0; list-style: none; }
+    .dis li { padding: 2px 6px; border-radius: 4px; white-space: pre; }
+    .dis li.cur { background: var(--accent-soft); color: var(--fg); }
+    .status { font-family: var(--font-mono); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">neon_vm · C compiled to WebAssembly</p>
+      <h1>A bytecode VM, one instruction at a time</h1>
+      <p class="lede">The program below is assembled into a real <span class="mono">Chunk</span> and executed by the
+        VM's own <span class="mono">vmStep()</span> from <span class="mono">src/vm.c</span>. Nothing on this page
+        interprets bytecode in JavaScript.</p>
+    </div>
+    <nav class="links">
+      <a href="https://github.com/apollo-2006/neon_vm">source</a>
+      <a href="https://abirdeol.tech/projects/neon-vm">write-up</a>
+    </nav>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Program</h2>
+      <div class="row" style="margin-bottom:8px">
+        <select id="preset" aria-label="Example program"></select>
+      </div>
+      <textarea id="source" rows="11" spellcheck="false" aria-label="Assembly source"></textarea>
+      <p class="small muted" style="margin:6px 0 10px">One instruction per line: <span class="mono">CONSTANT &lt;number&gt;</span>,
+        <span class="mono">ADD</span>, <span class="mono">SUBTRACT</span>, <span class="mono">MULTIPLY</span>,
+        <span class="mono">DIVIDE</span>, <span class="mono">RETURN</span>, or <span class="mono">BYTE &lt;0-255&gt;</span> for raw bytes.</p>
+      <div class="row" style="margin-bottom:10px">
+        <label class="small muted" for="expr" style="flex-basis:100%">or compile an arithmetic expression</label>
+        <input id="expr" type="text" value="(8 - 2) / 4 + 0.5" style="flex:1">
+        <button id="compile" class="ghost">compile</button>
+      </div>
+      <div class="row">
+        <button id="assemble">assemble</button>
+        <button id="step">step</button>
+        <button id="run" class="warm">run</button>
+      </div>
+      <p id="asmError" class="small err" style="margin:8px 0 0"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Execution</h2>
+      <p class="status" id="status">assemble a program to begin</p>
+      <div class="stats" style="margin:10px 0 14px">
+        <div class="stat"><b id="ip">0</b><span>ip (byte)</span></div>
+        <div class="stat"><b id="depth">0</b><span>stack depth</span></div>
+        <div class="stat"><b id="steps">0</b><span>steps</span></div>
+      </div>
+      <h2>Stack <span class="muted" id="stackMax"></span></h2>
+      <div class="stack" id="stack"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Disassembly</h2>
+      <ol class="dis" id="dis"></ol>
+    </section>
+
+    <section class="panel wide">
+      <h2>Bytecode <span class="muted" id="byteCount"></span></h2>
+      <div class="bytes" id="bytes"></div>
+      <h2 style="margin-top:14px">Constant pool</h2>
+      <div class="bytes" id="constants"></div>
+    </section>
+  </div>
+
+  <p class="note" style="margin-top:18px">The expression compiler is a small shunting-yard parser in <span class="mono">app.js</span>,
+    added for this page. neon_vm itself has no compiler; it only executes bytecode. The error presets are the
+    malformed programs its bounds checks exist to stop.</p>
+
+  <footer>neon_vm by <a href="https://abirdeol.tech">Abir Deol</a></footer>
+</div>
+<script src="neon_vm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
