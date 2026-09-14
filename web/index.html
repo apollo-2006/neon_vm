@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>neon_vm · bytecode VM in the browser</title>
   <meta name="description" content="Step through a stack-based bytecode virtual machine written in C, compiled to WebAssembly.">
+  <meta name="theme-color" content="#070b12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b12'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23d9b98a'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Abir Deol">
+  <meta property="og:title" content="neon_vm · bytecode VM in the browser">
+  <meta property="og:description" content="Step through a stack-based bytecode virtual machine written in C, compiled to WebAssembly.">
+  <meta property="og:url" content="https://apollo-2006.github.io/neon_vm/">
+  <meta property="og:image" content="https://apollo-2006.github.io/neon_vm/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="demo.css">
   <style>
     .bytes { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--font-mono); font-size: 0.8rem; }
@@ -46,7 +57,8 @@
       <textarea id="source" rows="11" spellcheck="false" aria-label="Assembly source"></textarea>
       <p class="small muted" style="margin:6px 0 10px">One instruction per line: <span class="mono">CONSTANT &lt;number&gt;</span>,
         <span class="mono">ADD</span>, <span class="mono">SUBTRACT</span>, <span class="mono">MULTIPLY</span>,
-        <span class="mono">DIVIDE</span>, <span class="mono">RETURN</span>, or <span class="mono">BYTE &lt;0-255&gt;</span> for raw bytes.</p>
+        <span class="mono">DIVIDE</span>, <span class="mono">RETURN</span>, or <span class="mono">BYTE &lt;0-255&gt;</span> for raw bytes.
+        <span class="mono">Ctrl+Enter</span> assembles.</p>
       <div class="row" style="margin-bottom:10px">
         <label class="small muted" for="expr" style="flex-basis:100%">or compile an arithmetic expression</label>
         <input id="expr" type="text" value="(8 - 2) / 4 + 0.5" style="flex:1">
@@ -62,7 +74,7 @@
 
     <section class="panel">
       <h2>Execution</h2>
-      <p class="status" id="status">assemble a program to begin</p>
+      <p class="status" id="status" aria-live="polite">assemble a program to begin</p>
       <div class="stats" style="margin:10px 0 14px">
         <div class="stat"><b id="ip">0</b><span>ip (byte)</span></div>
         <div class="stat"><b id="depth">0</b><span>stack depth</span></div>
@@ -89,6 +101,19 @@
     added for this page. neon_vm itself has no compiler; it only executes bytecode. The error presets are the
     malformed programs its bounds checks exist to stop.</p>
 
+  <nav class="more-demos" aria-label="Other demos">
+    <span>more demos</span>
+    <a href="https://apollo-2006.github.io/nexus_db/">nexus_db</a>
+    <a href="https://apollo-2006.github.io/nexus_cluster/">nexus_cluster</a>
+    <a href="https://apollo-2006.github.io/nexus_editor/">nexus_editor</a>
+    <a href="https://apollo-2006.github.io/nano_match/">nano_match</a>
+    <a href="https://apollo-2006.github.io/custom_mem_alloc/">custom_mem_alloc</a>
+    <a href="https://apollo-2006.github.io/photon_tracer/">photon_tracer</a>
+    <a href="https://apollo-2006.github.io/cpu_rasterizer/">cpu_rasterizer</a>
+    <a href="https://apollo-2006.github.io/rasterizer_engine/">rasterizer_engine</a>
+    <a href="https://apollo-2006.github.io/oracle-of-delphi/">oracle_of_delphi</a>
+    <a class="all" href="https://abirdeol.tech/projects?filter=live">all projects →</a>
+  </nav>
   <footer>neon_vm by <a href="https://abirdeol.tech">Abir Deol</a></footer>
 </div>
 <script src="neon_vm.js"></script>

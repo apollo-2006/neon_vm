@@ -9,5 +9,5 @@ emcc -O2 -Wall -Wextra -DNEON_NO_TRACE -I../include \
   -sMODULARIZE=1 -sEXPORT_NAME=NeonVM -sENVIRONMENT=web \
   -sEXPORTED_RUNTIME_METHODS=UTF8ToString -sALLOW_MEMORY_GROWTH=1 \
   -o dist/neon_vm.js
-cp index.html app.js demo.css dist/
+cp index.html app.js demo.css og.jpg dist/
 echo "built web/dist"

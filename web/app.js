@@ -133,6 +133,7 @@ function draw() {
 }
 
 function doAssemble() {
+  $('asmError').className = 'small err';
   $('asmError').textContent = '';
   try { assemble($('source').value); state = 'running'; }
   catch (e) { vm._neon_reset(); state = 'idle'; $('asmError').textContent = e.message; }
@@ -153,6 +154,15 @@ NeonVM().then((m) => {
   sel.onchange = () => { $('source').value = PRESETS[sel.value]; doAssemble(); };
   $('source').value = PRESETS[sel.value];
   $('assemble').onclick = doAssemble;
+  // Editing the source does not change the loaded chunk until it is assembled
+  // again; say so rather than stepping the old program silently.
+  $('source').addEventListener('input', () => {
+    $('asmError').className = 'small muted';
+    $('asmError').textContent = 'edited: assemble to load the new program';
+  });
+  $('source').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doAssemble(); }
+  });
   $('step').onclick = doStep;
   $('run').onclick = () => { let guard = 0; do { doStep(); } while (state === 'running' && ++guard < 100000); };
   $('compile').onclick = () => {
